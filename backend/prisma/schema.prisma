@@ -1,0 +1,119 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  DRIVER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  ACCEPTED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(CUSTOMER)
+  phone        String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  ordersAsCustomer Order[]        @relation("CustomerOrders")
+  ordersAsDriver   Order[]        @relation("DriverOrders")
+  notifications    Notification[]
+  driverLocation   DriverLocation?
+
+  @@map("users")
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  customerId      String      @map("customer_id")
+  driverId        String?     @map("driver_id")
+  status          OrderStatus @default(PENDING)
+  
+  // Addresses
+  pickupAddress   String      @map("pickup_address")
+  deliveryAddress String      @map("delivery_address")
+  
+  // Coordinates
+  pickupLat       Float       @map("pickup_lat")
+  pickupLng       Float       @map("pickup_lng")
+  deliveryLat     Float       @map("delivery_lat")
+  deliveryLng     Float       @map("delivery_lng")
+  
+  // Order details
+  description     String?
+  totalAmount     Float?      @map("total_amount")
+  estimatedMinutes Int?       @map("estimated_minutes")
+  
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+  deliveredAt     DateTime?   @map("delivered_at")
+
+  // Relations
+  customer        User        @relation("CustomerOrders", fields: [customerId], references: [id])
+  driver          User?       @relation("DriverOrders", fields: [driverId], references: [id])
+  statusHistory   OrderStatusHistory[]
+  notifications   Notification[]
+
+  @@map("orders")
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String      @map("order_id")
+  status    OrderStatus
+  note      String?
+  changedAt DateTime    @default(now()) @map("changed_at")
+
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_status_history")
+}
+
+model DriverLocation {
+  driverId  String   @id @map("driver_id")
+  lat       Float
+  lng       Float
+  heading   Float?
+  speed     Float?
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  driver    User     @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@map("driver_locations")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  orderId   String?  @map("order_id")
+  type      String   // ORDER_PLACED, DRIVER_ASSIGNED, STATUS_UPDATE, DELIVERED
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order     Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@map("notifications")
+}
