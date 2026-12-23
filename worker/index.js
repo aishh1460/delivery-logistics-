@@ -14,7 +14,7 @@ const redisConnection = new IORedis(process.env.REDIS_URL || 'redis://localhost:
 
 // Connect to the backend Socket.io server as a privileged internal client
 const backendSocket = socketClient(
-  `http://localhost:${process.env.PORT || 4000}`,
+  process.env.BACKEND_URL || 'http://localhost:4000',
   { auth: { internal: true } }
 );
 
