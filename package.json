@@ -8,12 +8,14 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "concurrently -n BACKEND,WORKER,FRONTEND -c cyan,yellow,magenta \"npm run dev --workspace=backend\" \"npm run dev --workspace=worker\" \"npm run dev --workspace=frontend\"",
-    "db:migrate": "npm run db:migrate --workspace=backend",
-    "db:generate": "npm run db:generate --workspace=backend",
-    "db:studio": "npm run db:studio --workspace=backend",
-    "install:all": "npm install && npm install --workspace=backend && npm install --workspace=worker && npm install --workspace=frontend"
-  },
+  "dev": "concurrently -n BACKEND,WORKER,FRONTEND -c cyan,yellow,magenta \"npm run dev --workspace=backend\" \"npm run dev --workspace=worker\" \"npm run dev --workspace=frontend\"",
+  "start": "node backend/src/index.js",
+  "start:worker": "node worker/index.js",
+  "db:migrate": "npm run db:migrate --workspace=backend",
+  "db:generate": "npm run db:generate --workspace=backend",
+  "db:studio": "npm run db:studio --workspace=backend",
+  "install:all": "npm install && npm install --workspace=backend && npm install --workspace=worker && npm install --workspace=frontend"
+},
   "devDependencies": {
     "concurrently": "^8.2.2"
   }
